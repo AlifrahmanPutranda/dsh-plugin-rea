@@ -1,31 +1,25 @@
 # dsh-plugin-rea
 
-> ## ⚠️ No longer maintained
+> ## Fork: DeepSeek Harness 0.3 support
 >
-> **This project is no longer maintained as of 2026-12-12. It receives no further updates,
-> bug fixes or security responses. The repository stays online and readable; it is not
-> being archived, so the history, the issues and the existing discussion remain available.**
+> This is a fork of [czcdr/dsh-plugin-rea](https://github.com/czcdr/dsh-plugin-rea), maintained at
+> [AlifrahmanPutranda/dsh-plugin-rea](https://github.com/AlifrahmanPutranda/dsh-plugin-rea).
+> Upstream stopped maintenance on 2026-12-12 and its last release (2.0.18) rejects DSH 0.3.
 >
-> The last release is **2.0.18** (2026-11-13). It still installs and still works — it will
-> simply not change again. If you keep using it, pin it exactly:
+> **Fork release 2.1.0** widens `engines.dsh` to `>=0.1.7-rc.2 <0.4.0-0`, adds the DSH 0.3.0
+> release line to the host-compatibility list, and was verified against **DSH 0.3.0-rc.4**
+> (Linux x64): the profile bundle loads, `GET /dsh-plugin-rea/guide-state` answers 200,
+> the MCP row starts the REA shim, and `setup.mjs --reuse --offline` completes.
+> The provisioning pins (Node 24.22.1, Temurin JDK 21, Ghidra 12.1.4, apktool 3.0.3,
+> jadx 0.7.1, REA 6.8.0) are unchanged.
+>
+> Install the fork with:
 >
 > ```
-> dsh plugin --profile <profile> add github:czcdr/dsh-plugin-rea#v2.0.18
+> dsh plugin --profile <profile> add github:AlifrahmanPutranda/dsh-plugin-rea#v2.1.0
 > ```
 >
-> The npm package is deprecated, so `npm install` prints a warning pointing at this notice.
-> Nothing in the package expires: the pinned components (Node 24.22.1, Temurin JDK 21,
-> Ghidra 12.1.4, apktool 3.0.3, jadx 0.7.1, REA 6.8.0) are still fetched from their
-> upstreams and still hash-checked on the way in.
->
-> **What that means if something breaks:** there will be no fix from this repository. The
-> two open items were left explicitly, not forgotten — `rea-agents` 6.9.0 was not adopted
-> because it bundles its dependencies, which defeats the `overrides` that hold
-> `minimatch` above `GHSA-g3hv-75wg-m249`; and the macOS CI workflow never landed because
-> no `macos-14` runner could be scheduled. Both are written up in
-> [CHANGELOG.md](CHANGELOG.md).
-
-[![npm version](https://img.shields.io/npm/v/dsh-plugin-rea?style=flat-square&color=cb3837)](https://www.npmjs.com/package/dsh-plugin-rea)
+> The fork is not published to npm; upstream's npm package remains deprecated.
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -155,9 +149,7 @@ powershell -ExecutionPolicy Bypass -File scripts\rea-bundle-bootstrap.ps1 -Reuse
 releases, checksum-verified). Then install the plugin for your profile:
 
 ```
-dsh plugin --profile <profile> add dsh-plugin-rea
-# or pin this release instead of tracking npm latest:
-dsh plugin --profile <profile> add github:czcdr/dsh-plugin-rea#v2.0.18
+dsh plugin --profile <profile> add github:AlifrahmanPutranda/dsh-plugin-rea#v2.1.0
 ```
 
 > **On an Electron host (the DeepSeek Harness desktop app) the profile is owned by the application.**
@@ -185,15 +177,22 @@ by the shim itself, which provisions in the background.
 
 ### Which DSH versions
 
-`package.json` declares `engines.dsh: ">=0.1.7-rc.2 <0.3.0-0"`, and that declaration is the answer the plugin market
+`package.json` declares `engines.dsh: ">=0.1.7-rc.2 <0.4.0-0"`, and that declaration is the answer the plugin market
 reads: with it the card says **compatible**; without it the market can only say *unknown*. The range is not a guess —
 it is the dsh release list this plugin is checked against, and `node scripts/host-compat.mjs` fails the build when the
 two disagree:
 
 | Host | Covered |
 |---|---|
-| `0.1.7-rc.2` … `0.2.2-rc.1` — every release in between, alpha and rc (16 tags) | yes |
-| `0.3.0` and later | no — a new minor line is a host nobody updated this row for yet |
+| `0.1.7-rc.2` … `0.3.0-rc.4` — every release in between, alpha and rc (29 tags) | yes |
+| `0.4.0` and later | no — a new minor line is a host nobody updated this row for yet |
+
+Fork 2.1.0 checked the 13 releases published after 2026-11-04 (`0.2.2-rc.2` through `0.3.0-rc.4`).
+Their upgrade guides do not rename or remove the five surfaces this plugin depends on (patch dialect,
+MCP row schema, host plugin API, client injection contract, market `engines` verdict), and
+`0.3.0-rc.4` was measured on Linux x64: the bundle composed without a compatibility refusal,
+`GET /dsh-plugin-rea/guide-state` returned 200, the MCP row launched the shim, and `setup.mjs --reuse --offline`
+reused the existing bundle and completed.
 
 2.0.14 checked the six tags published after 2026-10-23 individually (`0.2.1-rc.3`, `0.2.1-rc.4`, `0.2.2-alpha.2`,
 `0.2.1-rc.5`, `0.2.2-alpha.3`, `0.2.2-rc.1`): none of their release notes touch the five surfaces this plugin depends on

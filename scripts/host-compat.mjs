@@ -26,17 +26,19 @@
  *
  * FLOOR AND CEILING: the floor stays at 0.1.7-rc.2 (nothing older was ever
  * adapted), and the newest entry must still sit below the declared ceiling.
- * The 2026-11-06 adaptation added the 0.2.2 line and 0.2.1-rc.3/4/5, all of
- * which remain below `<0.3.0-0` — the ceiling was NOT raised to reach them, so
- * a release past 0.3.0 arrives here as an `uncovered` failure and as a decision
- * for a human, never as a silent widening of what the market advertises.
+ * The 2026-11-06 adaptation added the 0.2.2 line and 0.2.1-rc.3/4/5 while the
+ * ceiling stayed `<0.3.0-0`. The 2026-12-18 fork adaptation covers the rest of
+ * the 0.2.x line and the 0.3.0 prereleases through `0.3.0-rc.4`, so the ceiling
+ * is `<0.4.0-0`: the next minor line still arrives here as an `uncovered`
+ * failure and as a decision for a human, never as a silent widening of what the
+ * market advertises.
  *
  * SEMANTICS: this file evaluates the declaration the way `includePrerelease:
  * true` does, and that choice is not stylistic. Both consumers of `engines.dsh`
  * in this ecosystem pass that option — dshmarket's discovery
  * (`satisfiesRange(host, declared, { includePrerelease: true })` in
  * `deriveHostCompatibility`) and the host's own peer gate — so a plain semver
- * reading, where `0.2.0-rc.2` does NOT satisfy `>=0.1.7-rc.2 <0.3.0-0` (a
+ * reading, where `0.2.0-rc.2` does NOT satisfy `>=0.1.7-rc.2 <0.4.0-0` (a
  * prerelease must be named by a comparator on its own tuple), would disagree
  * with the verdict users actually see. The tests pin the option's effect.
  *
@@ -69,6 +71,19 @@ const REPO_ROOT = path.join(HERE, '..')
  * date on every line goes stale the first time someone appends without one.
  */
 export const HOST_RELEASES = [
+  '0.3.0-rc.4', // 2026-12-17 — the host the 2026-12-18 fork adaptation was measured on
+  '0.3.0-rc.3', // 2026-12-16
+  '0.3.0-rc.2', // 2026-12-14
+  '0.3.0-rc.1', // 2026-12-12
+  '0.3.0-alpha.1', // 2026-12-11
+  '0.2.3-alpha.4', // 2026-12-05
+  '0.2.3-alpha.3', // 2026-11-28
+  '0.2.3-alpha.2', // 2026-11-22
+  '0.2.3-alpha.1', // 2026-11-22
+  '0.2.2-rc.5', // 2026-11-18
+  '0.2.2-rc.4', // 2026-11-17
+  '0.2.2-rc.3', // 2026-11-13
+  '0.2.2-rc.2', // 2026-11-12
   '0.2.2-rc.1', // 2026-11-04 — the host the 2026-11-06 adaptation was measured on
   '0.2.2-alpha.3', // 2026-11-03
   '0.2.1-rc.5', // 2026-10-30
@@ -89,13 +104,13 @@ export const HOST_RELEASES = [
 
 /** Hosts that must fall OUTSIDE the declaration, for the other direction. */
 export const OUTSIDE_HOSTS = [
-  '0.3.0',
-  // Prereleases of the NEXT line are the case a plain `<0.3.0` ceiling lets
-  // through: with `includePrerelease` they sort below `0.3.0` itself. The
-  // declared ceiling is `<0.3.0-0`, semver's idiom for "nothing from 0.3.0",
+  '0.4.0',
+  // Prereleases of the NEXT line are the case a plain `<0.4.0` ceiling lets
+  // through: with `includePrerelease` they sort below `0.4.0` itself. The
+  // declared ceiling is `<0.4.0-0`, semver's idiom for "nothing from 0.4.0",
   // and these entries are what proves it does what it says.
-  '0.3.0-rc.1',
-  '0.3.0-alpha.1',
+  '0.4.0-rc.1',
+  '0.4.0-alpha.1',
   '0.1.7-rc.1',
   '0.1.7-alpha.2',
 ]

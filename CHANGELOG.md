@@ -2,6 +2,20 @@
 
 本插件遵循语义化版本。版本号变化说明「配置组合」这层的变化，与 REA 自身的版本无关。
 
+## 2.1.0 — 2026-12-18（fork）
+
+**支持 DeepSeek Harness 0.3。** 这是从 czcdr/dsh-plugin-rea 2.0.18 分叉后的第一个版本，
+代码路径与供给清单（Node 24.22.1、Temurin JDK 21、Ghidra 12.1.4、apktool 3.0.3、
+jadx 0.7.1、REA 6.8.0）未改动，只调整宿主兼容声明与验证门禁：
+
+- `engines.dsh` 由 `>=0.1.7-rc.2 <0.3.0-0` 放宽为 `>=0.1.7-rc.2 <0.4.0-0`，覆盖 0.3.0
+  发布线（含 prerelease），同时仍把 0.4.0 挡在外面。
+- `scripts/host-compat.mjs` 的 `HOST_RELEASES` 补齐 0.2.2-rc.2 至 0.3.0-rc.4 共 13 个
+  发布版本，`OUTSIDE_HOSTS` 改为 0.4.0 线，相关测试同步更新。
+- 在 DSH **0.3.0-rc.4**（Linux x64）上实测：profile bundle 组合通过，无兼容性拒绝；
+  `GET /dsh-plugin-rea/guide-state` 返回 200；MCP 行成功启动 REA shim；
+  `setup.mjs --reuse --offline` 复用已有 bundle 并完成。
+
 ## 2.0.18 — 2026-11-13
 
 **第一个真正装得上 macOS 的版本。** 2.0.17 只到 tag 为止、从未发布，本版包含它的全部内容，外加三组

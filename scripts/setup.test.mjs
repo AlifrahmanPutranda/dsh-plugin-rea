@@ -1449,9 +1449,9 @@ test("the manifest declares a DSH host range the market can read", () => {
   const range = declaredHostRange(REPO_ROOT);
   assert.equal(typeof range, "string", "engines.dsh must be declared; without it the market reports the plugin as unknown");
   // The string is pinned, not just parsed: the ceiling decides which hosts are
-  // admitted, and `<0.3.0` vs `<0.3.0-0` is exactly the difference between
-  // "no 0.3.0" and "0.3.0-alpha.1 is fine" once prereleases are included.
-  assert.equal(range, ">=0.1.7-rc.2 <0.3.0-0");
+  // admitted, and `<0.4.0` vs `<0.4.0-0` is exactly the difference between
+  // "no 0.4.0" and "0.4.0-alpha.1 is fine" once prereleases are included.
+  assert.equal(range, ">=0.1.7-rc.2 <0.4.0-0");
   assert.throws(() => satisfiesDeclaredRange("0.2.0-rc.2", "not a range"), "the gate must reject an unparseable range");
   assert.doesNotThrow(() => satisfiesDeclaredRange("0.2.0-rc.2", range));
 });
@@ -1464,6 +1464,19 @@ test("the release list this gate checks is the published one", () => {
     // out after 0.2.2-alpha.2, so it sits above it even though 0.2.2 is the
     // newer line. Do not "fix" the order — scripts/host-compat.test.mjs pins
     // this one inversion deliberately.
+    "0.3.0-rc.4",
+    "0.3.0-rc.3",
+    "0.3.0-rc.2",
+    "0.3.0-rc.1",
+    "0.3.0-alpha.1",
+    "0.2.3-alpha.4",
+    "0.2.3-alpha.3",
+    "0.2.3-alpha.2",
+    "0.2.3-alpha.1",
+    "0.2.2-rc.5",
+    "0.2.2-rc.4",
+    "0.2.2-rc.3",
+    "0.2.2-rc.2",
     "0.2.2-rc.1",
     "0.2.2-alpha.3",
     "0.2.1-rc.5",
@@ -1481,7 +1494,7 @@ test("the release list this gate checks is the published one", () => {
     "0.2.0-rc.1",
     "0.1.7-rc.2",
   ]);
-  assert.deepEqual(OUTSIDE_HOSTS, ["0.3.0", "0.3.0-rc.1", "0.3.0-alpha.1", "0.1.7-rc.1", "0.1.7-alpha.2"]);
+  assert.deepEqual(OUTSIDE_HOSTS, ["0.4.0", "0.4.0-rc.1", "0.4.0-alpha.1", "0.1.7-rc.1", "0.1.7-alpha.2"]);
 });
 
 test("every released DSH host is inside the declared range, and nothing untested is", () => {
@@ -1498,16 +1511,17 @@ test("the host-range gate rejects a plausible but wrong declaration", () => {
   // prerelease sorts BELOW its release, it drops the whole 0.2.0-rc line as well
   // as 0.1.7. That is the trap this test exists for: the typo looks like it names
   // the running host.
-  const drifted = checkHostCoverage(">=0.2.0 <0.3.0-0");
+  const drifted = checkHostCoverage(">=0.2.0 <0.4.0-0");
   assert.deepEqual(drifted.uncovered, ["0.2.0-rc.2", "0.2.0-rc.1", "0.1.7-rc.2"], "a 0.2.0 floor must be seen dropping the 0.2.0 prereleases");
   // The OTHER half of the gate needs its own control: a floor low enough to admit
   // a host nobody audited must be reported as a leak, not silently accepted.
-  const loose = checkHostCoverage(">=0.1.0 <0.3.0-0");
+  const loose = checkHostCoverage(">=0.1.0 <0.4.0-0");
   assert.deepEqual(loose.leaked, ["0.1.7-rc.1", "0.1.7-alpha.2"], "a low floor must be seen admitting the earlier prereleases");
   // And the ceiling is load bearing: the next minor line is a host nobody audited,
-  // including its prereleases, which `<0.3.0` would have let through.
-  assert.equal(satisfiesDeclaredRange("0.3.0", ">=0.1.7-rc.2 <0.3.0-0"), false);
-  assert.equal(satisfiesDeclaredRange("0.3.0-rc.1", ">=0.1.7-rc.2 <0.3.0-0"), false);
+  // including its prereleases, which `<0.4.0` would have let through.
+  assert.equal(satisfiesDeclaredRange("0.4.0", ">=0.1.7-rc.2 <0.4.0-0"), false);
+  assert.equal(satisfiesDeclaredRange("0.4.0-rc.1", ">=0.1.7-rc.2 <0.4.0-0"), false);
+  assert.equal(satisfiesDeclaredRange("0.3.0-rc.4", ">=0.1.7-rc.2 <0.4.0-0"), true);
 });
 
 test("prerelease ordering matches semver, not string order", () => {
@@ -1520,11 +1534,11 @@ test("prerelease ordering matches semver, not string order", () => {
 
 test("the evaluator reads the two tolerances semver does, and refuses the rest", () => {
   // Build metadata carries no precedence: a host reporting it is that version.
-  assert.equal(satisfiesDeclaredRange("0.2.0-rc.2+build.7", ">=0.1.7-rc.2 <0.3.0-0"), true);
+  assert.equal(satisfiesDeclaredRange("0.2.0-rc.2+build.7", ">=0.1.7-rc.2 <0.4.0-0"), true);
   // Everything else is refused rather than guessed at — a gate that accepts `v`
   // prefixes and zero-padded identifiers would also accept a typo.
-  assert.throws(() => satisfiesDeclaredRange("v0.2.0-rc.2", ">=0.1.7-rc.2 <0.3.0-0"));
-  assert.throws(() => satisfiesDeclaredRange("0.2.1-01", ">=0.1.7-rc.2 <0.3.0-0"));
+  assert.throws(() => satisfiesDeclaredRange("v0.2.0-rc.2", ">=0.1.7-rc.2 <0.4.0-0"));
+  assert.throws(() => satisfiesDeclaredRange("0.2.1-01", ">=0.1.7-rc.2 <0.4.0-0"));
 });
 
 /* ------------------------------------------------------- the launch decision */

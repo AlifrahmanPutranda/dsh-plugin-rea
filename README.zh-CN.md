@@ -1,27 +1,24 @@
 # dsh-plugin-rea
 
-> ## ⚠️ 已停止维护
+> ## Fork：支持 DeepSeek Harness 0.3
 >
-> **本项目自 2026-12-12 起停止维护，此后不再提供更新、缺陷修复或安全响应。仓库继续在线可读，
-> 不归档——提交历史、issue 与既有讨论都保留下来。**
+> 这是 [czcdr/dsh-plugin-rea](https://github.com/czcdr/dsh-plugin-rea) 的 fork，维护仓库为
+> [AlifrahmanPutranda/dsh-plugin-rea](https://github.com/AlifrahmanPutranda/dsh-plugin-rea)。
+> 上游已于 2026-12-12 停止维护，其最后一个版本 2.0.18 不接受 DSH 0.3。
 >
-> 最后一个版本是 **2.0.18**（2026-11-13），它仍然能装、仍然能用，只是不会再变。若要继续使用，
-> 请精确钉住版本：
+> **Fork 版本 2.1.0** 将 `engines.dsh` 放宽为 `>=0.1.7-rc.2 <0.4.0-0`，把 DSH 0.3.0 发布线加入
+> 宿主兼容列表，并在 **DSH 0.3.0-rc.4**（Linux x64）上实测：profile bundle 可加载，
+> `GET /dsh-plugin-rea/guide-state` 返回 200，MCP 行启动 REA shim，`setup.mjs --reuse --offline`
+> 完成。供给钉死的组件（Node 24.22.1、Temurin JDK 21、Ghidra 12.1.4、apktool 3.0.3、
+> jadx 0.7.1、REA 6.8.0）保持不变。
+>
+> 安装 fork：
 >
 > ```
-> dsh plugin --profile <profile> add github:czcdr/dsh-plugin-rea#v2.0.18
+> dsh plugin --profile <profile> add github:AlifrahmanPutranda/dsh-plugin-rea#v2.1.0
 > ```
 >
-> npm 包已标记为弃用（deprecated），所以 `npm install` 会打印一条指回本公告的警告。包内没有任何东西
-> 会过期：钉死的组件（Node 24.22.1、Temurin JDK 21、Ghidra 12.1.4、apktool 3.0.3、jadx 0.7.1、
-> REA 6.8.0）仍从各自上游获取，并在落盘前照常做哈希校验。
->
-> **出问题时意味着什么：** 本仓库不会再给修复。两件遗留事项是**有意留下的，不是忘了**——
-> `rea-agents` 6.9.0 未采纳，因为它把依赖打包进 tarball，会让压制 `minimatch` 在
-> `GHSA-g3hv-75wg-m249` 之上的 `overrides` 失效；macOS 的 CI workflow 最终没有落地，因为
-> 始终分配不到 `macos-14` runner。两者的完整记录都在 [CHANGELOG.md](CHANGELOG.md) 里。
-
-[![npm version](https://img.shields.io/npm/v/dsh-plugin-rea?style=flat-square&color=cb3837)](https://www.npmjs.com/package/dsh-plugin-rea)
+> 本 fork 未发布到 npm；上游 npm 包仍为弃用状态。
 
 [English](README.md) · **简体中文**
 
@@ -139,9 +136,7 @@ powershell -ExecutionPolicy Bypass -File scripts\rea-bundle-bootstrap.ps1 -Reuse
 profile 安装插件：
 
 ```
-dsh plugin --profile <profile> add dsh-plugin-rea
-# 或钉住这个版本，而不是跟着 npm latest 走：
-dsh plugin --profile <profile> add github:czcdr/dsh-plugin-rea#v2.0.18
+dsh plugin --profile <profile> add github:AlifrahmanPutranda/dsh-plugin-rea#v2.1.0
 ```
 
 > **Electron 宿主（DeepSeek Harness 桌面版）的 profile 由应用独占。** 那种机器上 `dsh plugin --profile desktop …`
@@ -166,14 +161,20 @@ node scripts/setup.mjs --reuse      # 或先 --dry-run 看计划
 
 ### 支持哪些 DSH 版本
 
-`package.json` 里声明了 `engines.dsh: ">=0.1.7-rc.2 <0.3.0-0"`，这就是插件市场读的那句话：有它，卡片显示
+`package.json` 里声明了 `engines.dsh: ">=0.1.7-rc.2 <0.4.0-0"`，这就是插件市场读的那句话：有它，卡片显示
 **兼容**；没有它，市场只能说*未声明*。这个范围不是猜的——它对应本插件实际核对过的 dsh 发布列表，
 `node scripts/host-compat.mjs` 会在两者不一致时让构建失败：
 
 | 宿主版本 | 是否覆盖 |
 |---|---|
-| `0.1.7-rc.2` … `0.2.2-rc.1`（中间的 alpha 与 rc 全部在内，共 16 个 tag） | 是 |
-| `0.3.0` 及以后 | 否 —— 新的小版本线是还没为它核对过这一行的宿主 |
+| `0.1.7-rc.2` … `0.3.0-rc.4`（中间的 alpha 与 rc 全部在内，共 29 个 tag） | 是 |
+| `0.4.0` 及以后 | 否 —— 新的小版本线是还没为它核对过这一行的宿主 |
+
+Fork 2.1.0 核对了 2026-11-04 之后发布的 13 个版本（`0.2.2-rc.2` 到 `0.3.0-rc.4`）。这些版本的升级指南
+没有改名或删除本插件依赖的五处接口面（patch 方言、MCP 行 schema、宿主插件 API、客户端注入契约、
+市场 engines 判定），并在 Linux x64 的 `0.3.0-rc.4` 上实测：bundle 组合通过、无兼容性拒绝，
+`GET /dsh-plugin-rea/guide-state` 返回 200，MCP 行启动 shim，`setup.mjs --reuse --offline` 复用现有
+bundle 并完成。
 
 2.0.14 逐个核对了 2026-10-23 之后发布的 6 个 tag（`0.2.1-rc.3`、`0.2.1-rc.4`、`0.2.2-alpha.2`、`0.2.1-rc.5`、
 `0.2.2-alpha.3`、`0.2.2-rc.1`）：发布说明里没有触及本插件依赖的五处接口面（patch 方言、MCP 行 schema、
